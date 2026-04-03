@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do App</title>
+</head>
+<body>
+
+<h2>To-Do List</h2>
+
+<form id="form">
+    <input type="text" id="task" placeholder="Enter task" required>
+    <button type="submit">Add</button>
+</form>
+
+<p id="msg"></p>
+
+<ul id="list"></ul>
+
+<script>
+const list = document.getElementById('list');
+const msg = document.getElementById('msg');
+
+document.getElementById('form').onsubmit = async (e) => {
+    e.preventDefault();
+
+    const taskInput = document.getElementById('task').value.trim();
+
+    // ❌ Prevent numbers
+    if (!isNaN(taskInput)) {
+        msg.textContent = "Only text allowed";
+        return;
+    }
+
+    const res = await fetch('/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ task: taskInput })
+    });
+
+    const data = await res.json();
+    msg.textContent = data.message;
+
+    if (data.success) {
+        document.getElementById('form').reset();
+        loadTasks();
+    }
+};
+
+// Load tasks
+async function loadTasks() {
+    const res = await fetch('/tasks');
+    const data = await res.json();
+
+    list.innerHTML = '';
+
+    data.forEach((t, index) => {
+        const li = document.createElement('li');
+        li.textContent = t.task + " ";
+
+        const btn = document.createElement('button');
+        btn.textContent = "Delete";
+
+        btn.onclick = async () => {
+            await fetch('/delete/' + index, { method: 'DELETE' });
+            loadTasks();
+        };
+
+        li.appendChild(btn);
+        list.appendChild(li);
+    });
+}
+
+loadTasks();
+</script>
+
+</body>
+</html>
