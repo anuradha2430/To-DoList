@@ -1,3 +1,8 @@
+const fs = require('fs');
+
+beforeEach(() => {
+    fs.writeFileSync('./tasks.json', '[]');
+});
 const request = require('supertest');
 const app = require('./server');
 
